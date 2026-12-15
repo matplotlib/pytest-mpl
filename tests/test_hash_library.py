@@ -4,6 +4,40 @@ import pytest
 from helpers import pytester_path
 
 
+@pytest.mark.parametrize("workers, result_name", [(0, "baseline.json"), (2, "hashes.json")])
+def test_summary_hash_library_from_marker(pytester, workers, result_name):
+    if workers:
+        pytest.importorskip("xdist")
+
+    path = pytester_path(pytester)
+    hash_library = path / "baseline.json"
+    results_path = path / "results"
+    pytester.makepyfile(
+        """
+        import matplotlib.pyplot as plt
+        import pytest
+
+        @pytest.mark.mpl_image_compare(hash_library="baseline.json", deterministic=True)
+        def test_mpl():
+            return plt.figure()
+        """
+    )
+    generated = pytester.runpytest(f"--mpl-generate-path={path / 'baseline'}",
+                                   f"--mpl-generate-hash-library={hash_library}")
+    generated.assert_outcomes(skipped=1)
+
+    xdist_args = ["-n", str(workers)] if workers else []
+    result = pytester.runpytest_subprocess(
+        "--mpl", "--mpl-generate-summary=html", f"--mpl-results-path={results_path}", *xdist_args,
+    )
+    result.assert_outcomes(passed=1)
+
+    result_hashes = json.loads((results_path / result_name).read_text())
+    assert result_hashes == json.loads(hash_library.read_text())
+    summary = (results_path / "fig_comparison.html").read_text(encoding="utf-8")
+    assert f'href="{result_name}"' in summary
+
+
 def test_skip_hash(pytester):
     """Test that skip_hash=True skips hash comparison and uses baseline instead."""
     path = pytester_path(pytester)

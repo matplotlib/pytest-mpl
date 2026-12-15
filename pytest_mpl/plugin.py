@@ -987,9 +987,9 @@ class ImageComparison:
         config = session.config
         is_xdist_worker = hasattr(config, "workerinput")
         is_xdist_controller = (
-                config.pluginmanager.hasplugin("xdist")
-                and not is_xdist_worker
-                and getattr(config.option, "dist", "") != "no"
+            config.pluginmanager.hasplugin("xdist")
+            and not is_xdist_worker
+            and getattr(config.option, "dist", "") != "no"
         )
 
         if is_xdist_controller:  # Merge results from workers
@@ -1008,10 +1008,11 @@ class ImageComparison:
                 # Use same name as generated
                 result_hash_library = self.results_dir / hash_library_path.name
                 shutil.copy(hash_library_path, result_hash_library)
-        elif self.results_always and self.results_hash_library_name and not is_xdist_worker:
+        elif self.results_always and not is_xdist_worker:
             result_hashes = {k: v['result_hash'] for k, v in self._test_results.items()
                              if v['result_hash']}
             if len(result_hashes) > 0:  # At least one hash comparison test
+                result_hash_library = self.results_dir / (self.results_hash_library_name or "hashes.json")
                 with open(result_hash_library, "w") as fp:
                     json.dump(result_hashes, fp, indent=2)
 
