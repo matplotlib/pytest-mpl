@@ -408,6 +408,7 @@ Enabling this option will force result images to be saved for all tests, even fo
 
 When this option is enabled, and some hash comparison tests are performed, a hash library containing all the result hashes will also be saved to the root of the results directory.
 The filename will be extracted from ``--mpl-generate-hash-library``, ``--mpl-hash-library``, or ``hash_library=`` in that order.
+When using pytest-xdist and setting the baseline library only via ``hash_library=``, the output file is named ``hashes.json``.
 
 This option is applied automatically when generating a HTML summary.
 
